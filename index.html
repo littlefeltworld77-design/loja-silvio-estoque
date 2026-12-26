@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <title>Loja Silvio Importados | Estoque e Vendas</title>
+  <style>
+    :root {
+      --bg:#f4f6fa;--surface:#fff;--surface-2:#f8fafc;--text:#172033;--muted:#687386;
+      --line:#e6eaf0;--dark:#111827;--dark-2:#1f2937;--gold:#d6a63c;--gold-dark:#a97918;
+      --green:#16835d;--green-bg:#e8f7f0;--red:#c24141;--red-bg:#fff0f0;
+      --orange:#a9650d;--orange-bg:#fff5e5;--shadow:0 12px 35px rgba(22,34,51,.07);--radius:18px;
+    }
+    *{box-sizing:border-box} [hidden]{display:none!important}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,select{font:inherit}button{cursor:pointer}
+    .topbar{background:linear-gradient(120deg,#111827,#202b3d);color:#fff;padding:22px clamp(16px,4vw,48px);border-bottom:3px solid var(--gold)}
+    .topbar-inner{max-width:1250px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{display:flex;align-items:center;gap:14px;min-width:0}.brand-mark{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:rgba(214,166,60,.16);border:1px solid rgba(214,166,60,.45);color:#f3cb70;font-size:24px;flex:0 0 auto}
+    .brand h1{margin:0;font-size:clamp(18px,2.4vw,24px);letter-spacing:-.4px}.brand p{margin:4px 0 0;color:#c5ccd7;font-size:13px}
+    .top-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+    .top-btn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;padding:10px 13px;border-radius:11px;font-size:13px;font-weight:650}
+    .top-btn:hover{background:rgba(255,255,255,.15)}.top-btn:disabled{opacity:.5;cursor:not-allowed}
+    .cloud-status{font-size:11px;color:#d1fae5;display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid rgba(255,255,255,.14);border-radius:999px}
+    .cloud-dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.13)}
+    .cloud-status.offline{color:#fecaca}.cloud-status.offline .cloud-dot{background:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.13)}
+    .wrap{max-width:1250px;margin:0 auto;padding:28px clamp(14px,3vw,34px) 48px}
+    .welcome{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:20px}.welcome h2{margin:0;font-size:23px;letter-spacing:-.5px}.welcome p{margin:6px 0 0;color:var(--muted);font-size:14px}.date-label{color:var(--muted);font-size:13px;white-space:nowrap}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);min-width:0}
+    .stat-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;font-weight:600}.stat-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:#f2f4f8;font-size:17px}
+    .stat-value{margin-top:12px;font-size:clamp(22px,3vw,29px);font-weight:800;letter-spacing:-.8px;overflow-wrap:anywhere}.stat-note{margin-top:4px;color:var(--muted);font-size:12px}
+    .main-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr);gap:18px;align-items:start}.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+    .panel-head{padding:19px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-title{margin:0;font-size:16px;font-weight:800}.panel-sub{margin:4px 0 0;color:var(--muted);font-size:12px}.panel-body{padding:18px 20px 20px}
+    .btn{border:0;border-radius:11px;padding:11px 15px;font-weight:750;font-size:13px;transition:transform .15s ease,filter .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+    .btn:hover{filter:brightness(.97);transform:translateY(-1px)}.btn-primary{background:var(--gold);color:#21190a}.btn-dark{background:var(--dark);color:#fff}.btn-soft{background:#f0f3f7;color:#344054}.btn-danger{background:var(--red-bg);color:var(--red)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .toolbar{display:flex;gap:9px;margin-bottom:14px}.search{flex:1;position:relative}.search span{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#8993a3}.search input{padding-left:37px}
+    input,select{width:100%;border:1px solid #dce2ea;background:#fff;color:var(--text);border-radius:10px;padding:11px 12px;outline:none;min-width:0}input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(214,166,60,.14)}
+    label{display:block;color:#485367;font-size:12px;font-weight:750;margin-bottom:7px}.field{min-width:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.form-grid .full{grid-column:1/-1}.form-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:17px}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}th{color:#778194;background:#fafbfd;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:12px 11px}td{padding:13px 11px;border-top:1px solid #edf0f4;font-size:13px;vertical-align:middle}tbody tr:hover{background:#fcfcfd}
+    .product-name{font-weight:750}.product-meta{color:var(--muted);font-size:11px;margin-top:3px}.qty{font-weight:800}.status{display:inline-flex;border-radius:999px;padding:5px 8px;font-size:10px;font-weight:800;white-space:nowrap}.status-ok{background:var(--green-bg);color:var(--green)}.status-low{background:var(--orange-bg);color:var(--orange)}.status-out{background:var(--red-bg);color:var(--red)}
+    .row-actions{display:flex;gap:6px}.icon-btn{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#4d5869;display:grid;place-items:center}.icon-btn:hover{background:#f3f5f8}.icon-btn.delete:hover{color:var(--red);background:var(--red-bg)}
+    .sale-box{border:1px solid #f0dfb9;background:linear-gradient(145deg,#fffaf0,#fff);border-radius:14px;padding:16px}.sale-box h3{margin:0 0 5px;font-size:15px}.sale-box p{margin:0 0 15px;color:var(--muted);font-size:12px;line-height:1.45}.sale-total{border-top:1px dashed #e7d5ad;margin-top:14px;padding-top:13px;display:flex;justify-content:space-between;align-items:center;color:#6b5b38;font-size:13px}.sale-total strong{color:#24200f;font-size:20px}.sale-box .btn{width:100%;margin-top:14px}
+    .side-section{margin-top:18px}.side-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}.side-section-head h3{margin:0;font-size:14px}.text-link{color:var(--gold-dark);background:none;border:0;padding:0;font-size:12px;font-weight:750}.history-list{display:grid;gap:9px}.history-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px 11px}.history-name{font-size:12px;font-weight:750}.history-date{color:var(--muted);font-size:10px;margin-top:3px}.history-price{text-align:right;font-weight:800;font-size:12px;white-space:nowrap}.history-qty{color:var(--muted);font-size:10px;font-weight:500;margin-top:3px}
+    .empty{padding:27px 15px;text-align:center;color:var(--muted);font-size:13px}.empty strong{display:block;color:#3d4859;margin-bottom:5px}.notice{display:flex;gap:9px;padding:12px 13px;border-radius:11px;background:#f2f6fb;color:#536176;font-size:11px;line-height:1.5;margin-top:16px}.notice b{color:#26354b}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(12,18,29,.58);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}.modal-backdrop.show{display:flex}.modal{width:min(100%,470px);max-height:min(90vh,720px);overflow:auto;background:#fff;border-radius:18px;box-shadow:0 25px 80px rgba(0,0,0,.25)}
+    .modal-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head h3{margin:0;font-size:17px}.modal-body{padding:20px}.close-btn{border:0;background:#f1f3f6;width:31px;height:31px;border-radius:9px;font-size:18px;color:#4b5563}
+    .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:40;background:#172033;color:#fff;padding:12px 16px;border-radius:11px;box-shadow:var(--shadow);font-size:13px;font-weight:650;transition:.22s ease;max-width:calc(100% - 30px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .footer{text-align:center;color:#9099a7;font-size:11px;padding-top:25px}.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top right,rgba(214,166,60,.12),transparent 34%),var(--bg)}
+    .auth-card{width:min(100%,440px);background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px}.auth-brand{text-align:center;margin-bottom:22px}.auth-mark{width:58px;height:58px;margin:0 auto 12px;border-radius:17px;display:grid;place-items:center;background:rgba(214,166,60,.16);border:1px solid rgba(214,166,60,.45);color:var(--gold-dark);font-size:28px}.auth-brand h1{margin:0;font-size:21px}.auth-brand p{margin:6px 0 0;color:var(--muted);font-size:13px}.auth-card h2{font-size:18px;margin:0 0 6px}.auth-help{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 18px}.auth-form{display:grid;gap:13px}.auth-form .btn{width:100%;margin-top:3px}.auth-switch{border:0;background:none;color:var(--gold-dark);font-weight:750;font-size:13px;width:100%;padding:14px 0 0}.auth-message{margin-top:14px;padding:11px;border-radius:10px;background:#f2f6fb;color:#536176;font-size:12px;line-height:1.5;display:none}.auth-message.show{display:block}.auth-message.error{background:var(--red-bg);color:var(--red)}
+    .loading-screen{min-height:100vh;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:24px}.spinner{width:28px;height:28px;border:3px solid #e7eaf0;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}@keyframes spin{to{transform:rotate(360deg)}}
+    @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.main-grid{grid-template-columns:1fr}}
+    @media(max-width:560px){.topbar{padding-top:17px;padding-bottom:17px}.topbar-inner{align-items:flex-start;flex-direction:column}.top-actions{justify-content:flex-start}.welcome{align-items:flex-start;flex-direction:column}.stats{gap:9px}.stat{padding:14px;border-radius:14px}.stat-top{font-size:11px}.stat-icon{width:30px;height:30px}.panel-head{padding:16px}.panel-body{padding:15px}.panel-head .btn{padding:9px 10px;font-size:11px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.toolbar{flex-direction:column}.auth-card{padding:22px}}
+  </style>
+</head>
+<body>
+  <section class="auth-screen" id="authScreen" hidden>
+    <div class="auth-card">
+      <div class="auth-brand"><div class="auth-mark">▦</div><h1>Loja Silvio Importados</h1><p>Controle de estoque e vendas</p></div>
+      <h2 id="authTitle">Entrar no sistema</h2>
+      <p class="auth-help" id="authHelp">Entre com seu e-mail e senha para acessar seus produtos e vendas salvos na nuvem.</p>
+      <form class="auth-form" id="authForm">
+        <div class="field"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="seuemail@exemplo.com" required /></div>
+        <div class="field"><label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Pelo menos 6 caracteres" required /></div>
+        <button class="btn btn-primary" id="authSubmit" type="submit">Entrar</button>
+      </form>
+      <button class="auth-switch" id="authSwitch" type="button">Ainda não tem conta? Criar uma conta</button>
+      <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="loading-screen" id="loadingScreen"><div><div class="spinner"></div>Conectando ao sistema...</div></section>
+
+  <div id="appShell" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand"><div class="brand-mark">▦</div><div><h1>Loja Silvio Importados</h1><p>Controle de estoque e vendas</p></div></div>
+        <div class="top-actions">
+          <div class="cloud-status" id="cloudStatus"><span class="cloud-dot"></span><span id="cloudStatusText">Conectado à nuvem</span></div>
+          <button class="top-btn" id="exportBtn" type="button">↓ Fazer backup</button>
+          <button class="top-btn" id="importBtn" type="button">↑ Restaurar backup</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden />
+          <button class="top-btn" id="logoutBtn" type="button">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="welcome"><div><h2>Painel da loja</h2><p>Acompanhe o que você tem no estoque e o que já vendeu.</p></div><div class="date-label" id="todayLabel"></div></div>
+      <section class="stats" aria-label="Resumo do negócio">
+        <article class="stat"><div class="stat-top"><span>Produtos cadastrados</span><span class="stat-icon">▤</span></div><div class="stat-value" id="totalProducts">0</div><div class="stat-note">Tipos de produtos</div></article>
+        <article class="stat"><div class="stat-top"><span>Unidades em estoque</span><span class="stat-icon">▣</span></div><div class="stat-value" id="totalUnits">0</div><div class="stat-note">Soma de todas as quantidades</div></article>
+        <article class="stat"><div class="stat-top"><span>Vendas de hoje</span><span class="stat-icon">↗</span></div><div class="stat-value" id="todaySales">R$ 0,00</div><div class="stat-note">Total registrado hoje</div></article>
+        <article class="stat"><div class="stat-top"><span>Valor vendido</span><span class="stat-icon">R$</span></div><div class="stat-value" id="allSales">R$ 0,00</div><div class="stat-note">Soma das vendas registradas</div></article>
+      </section>
+      <div class="main-grid">
+        <section class="panel">
+          <div class="panel-head"><div><h3 class="panel-title">Meu estoque</h3><p class="panel-sub">Cadastre, pesquise e acompanhe seus produtos.</p></div><button class="btn btn-primary" id="newProductBtn" type="button">＋ Novo produto</button></div>
+          <div class="panel-body">
+            <div class="toolbar"><div class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Pesquisar produto pelo nome..." aria-label="Pesquisar produto" /></div><select id="stockFilter" aria-label="Filtrar estoque" style="max-width:160px"><option value="all">Todos</option><option value="available">Com estoque</option><option value="low">Estoque baixo</option><option value="out">Sem estoque</option></select></div>
+            <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Preço</th><th>Quantidade</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="productRows"></tbody></table><div id="emptyProducts" class="empty"><strong>Nenhum produto cadastrado.</strong>Use “Novo produto” para adicionar o primeiro item ao estoque.</div></div>
+          </div>
+        </section>
+        <aside>
+          <section class="panel">
+            <div class="panel-head"><div><h3 class="panel-title">Registrar uma venda</h3><p class="panel-sub">A quantidade será retirada do estoque automaticamente.</p></div></div>
+            <div class="panel-body"><div class="sale-box"><h3>Nova venda</h3><p>Escolha o produto que foi vendido e informe quantas unidades saíram.</p>
+              <div class="field" style="margin-bottom:12px"><label for="saleProduct">Produto vendido</label><select id="saleProduct"><option value="">Nenhum produto disponível</option></select></div>
+              <div class="form-grid"><div class="field"><label for="saleQty">Quantidade vendida</label><input id="saleQty" type="number" min="1" step="1" value="1" /></div><div class="field"><label for="saleUnitPrice">Preço por unidade</label><input id="saleUnitPrice" type="text" value="R$ 0,00" readonly /></div></div>
+              <div class="sale-total"><span>Total desta venda</span><strong id="saleTotal">R$ 0,00</strong></div><button class="btn btn-primary" id="registerSaleBtn" type="button">✓ Confirmar venda</button>
+            </div><div class="notice"><span>ℹ</span><span>Ao confirmar, o sistema atualiza o estoque e grava a venda na nuvem em uma única operação. Confira o produto e a quantidade antes de confirmar.</span></div></div>
+          </section>
+          <section class="panel side-section"><div class="panel-head"><div><h3 class="panel-title">Vendas recentes</h3><p class="panel-sub">Últimas movimentações registradas.</p></div><button class="text-link" id="seeAllSalesBtn" type="button">Ver histórico</button></div><div class="panel-body"><div id="recentSales" class="history-list"></div><div id="emptySales" class="empty"><strong>Nenhuma venda registrada.</strong>As vendas aparecerão aqui.</div></div></section>
+        </aside>
+      </div>
+      <div class="footer">Controle de Estoque • Produtos e vendas salvos no Supabase.</div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle"><div class="modal"><div class="modal-head"><h3 id="productModalTitle">Cadastrar produto</h3><button class="close-btn" type="button" data-close="productModal" aria-label="Fechar">×</button></div><div class="modal-body"><form id="productForm"><input type="hidden" id="productId" /><div class="form-grid"><div class="field full"><label for="productName">Nome do produto</label><input id="productName" type="text" maxlength="80" placeholder="Ex.: Caixinha de som Bluetooth" required /></div><div class="field"><label for="productPrice">Preço de venda (R$)</label><input id="productPrice" type="number" min="0.01" step="0.01" placeholder="Ex.: 45,00" required /></div><div class="field"><label for="productQty">Quantidade no estoque</label><input id="productQty" type="number" min="0" step="1" placeholder="Ex.: 10" required /></div></div><div class="form-actions"><button class="btn btn-soft" type="button" data-close="productModal">Cancelar</button><button class="btn btn-primary" id="saveProductBtn" type="submit">Salvar produto</button></div></form></div></div></div>
+  <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle"><div class="modal"><div class="modal-head"><h3 id="historyModalTitle">Histórico de vendas</h3><button class="close-btn" type="button" data-close="historyModal" aria-label="Fechar">×</button></div><div class="modal-body"><div id="fullHistory" class="history-list"></div><div id="emptyFullHistory" class="empty"><strong>Sem vendas por enquanto.</strong>Quando você registrar uma venda, ela aparecerá aqui.</div></div></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    'use strict';
+
+    // Configuração pública do projeto Supabase.
+    // A Publishable Key pode aparecer no navegador; a segurança real é feita pelo RLS.
+    const SUPABASE_URL = 'https://jagpcwgjloqxrgaynsxs.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_3Vp5aMwSGK-DsKOD4n82uw_peiDPTaN';
+
+    const $ = (id) => document.getElementById(id);
+    const money = (value) => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const safeText = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[char]));
+    const localDayKey = (dateValue) => { const d = new Date(dateValue); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+    const todayKey = () => localDayKey(new Date());
+    const formatDate = (dateValue) => new Date(dateValue).toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' });
+
+    let supabaseClient = null;
+    let state = { products: [], sales: [] };
+    let currentUser = null;
+    let toastTimer = null;
+    let authMode = 'login';
+    let loadingData = false;
+
+    function showToast(message) {
+      const toast = $('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+    function setCloudStatus(message, offline = false) {
+      $('cloudStatusText').textContent = message;
+      $('cloudStatus').classList.toggle('offline', offline);
+    }
+    function openModal(id) { $(id).classList.add('show'); }
+    function closeModal(id) { $(id).classList.remove('show'); }
+    function showAuth(message = '', isError = false) {
+      currentUser = null;
+      $('appShell').hidden = true;
+      $('loadingScreen').hidden = true;
+      $('authScreen').hidden = false;
+      $('authMessage').textContent = message;
+      $('authMessage').classList.toggle('show', Boolean(message));
+      $('authMessage').classList.toggle('error', Boolean(isError));
+    }
+    function setAuthMode(mode) {
+      authMode = mode;
+      const signup = mode === 'signup';
+      $('authTitle').textContent = signup ? 'Criar sua conta' : 'Entrar no sistema';
+      $('authHelp').textContent = signup
+        ? 'Crie uma conta para que seus produtos e vendas fiquem associados a você e protegidos.'
+        : 'Entre com seu e-mail e senha para acessar seus produtos e vendas salvos na nuvem.';
+      $('authSubmit').textContent = signup ? 'Criar conta' : 'Entrar';
+      $('authSwitch').textContent = signup ? 'Já tem conta? Voltar para entrar' : 'Ainda não tem conta? Criar uma conta';
+      $('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
+      $('authMessage').textContent = '';
+      $('authMessage').classList.remove('show','error');
+    }
+
+    function productStatus(quantity) {
+      if (quantity <= 0) return '<span class="status status-out">Sem estoque</span>';
+      if (quantity <= 3) return '<span class="status status-low">Estoque baixo</span>';
+      return '<span class="status status-ok">Disponível</span>';
+    }
+
+    function renderProducts() {
+      const term = $('searchInput').value.trim().toLocaleLowerCase('pt-BR');
+      const filter = $('stockFilter').value;
+      const products = [...state.products]
+        .filter(p => p.name.toLocaleLowerCase('pt-BR').includes(term))
+        .filter(p => filter === 'all' || (filter === 'available' && p.quantity > 0) || (filter === 'low' && p.quantity > 0 && p.quantity <= 3) || (filter === 'out' && p.quantity <= 0))
+        .sort((a,b) => a.name.localeCompare(b.name, 'pt-BR'));
+      $('productRows').innerHTML = products.map(p => `
+        <tr>
+          <td><div class="product-name">${safeText(p.name)}</div><div class="product-meta">Código: ${safeText(p.id.slice(-6).toUpperCase())}</div></td>
+          <td>${money(p.price)}</td><td class="qty">${p.quantity}</td><td>${productStatus(p.quantity)}</td>
+          <td><div class="row-actions"><button class="icon-btn" type="button" title="Editar produto" aria-label="Editar ${safeText(p.name)}" data-edit="${safeText(p.id)}">✎</button><button class="icon-btn delete" type="button" title="Excluir produto" aria-label="Excluir ${safeText(p.name)}" data-delete="${safeText(p.id)}">×</button></div></td>
+        </tr>`).join('');
+      $('emptyProducts').style.display = products.length ? 'none' : 'block';
+      $('emptyProducts').innerHTML = !products.length && state.products.length
+        ? '<strong>Nenhum resultado encontrado.</strong>Tente mudar a pesquisa ou o filtro.'
+        : '<strong>Nenhum produto cadastrado.</strong>Use “Novo produto” para adicionar o primeiro item ao estoque.';
+    }
+
+    function renderSaleSelect() {
+      const select = $('saleProduct');
+      const current = select.value;
+      const available = state.products.filter(p => p.quantity > 0).sort((a,b) => a.name.localeCompare(b.name, 'pt-BR'));
+      select.innerHTML = '<option value="">Selecione um produto...</option>' + available.map(p => `<option value="${safeText(p.id)}">${safeText(p.name)} — ${p.quantity} un. disponíveis</option>`).join('');
+      if (available.some(p => p.id === current)) select.value = current;
+      updateSaleTotal();
+    }
+
+    function renderHistory() {
+      const sorted = [...state.sales].sort((a,b) => new Date(b.date) - new Date(a.date));
+      const recent = sorted.slice(0,4);
+      const seen = new Set();
+      const makeItem = (sale, allowCancel) => {
+        const firstItemForSale = !seen.has(sale.id);
+        seen.add(sale.id);
+        const cancelButton = allowCancel && firstItemForSale
+          ? ` · <button class="text-link" data-cancel-sale="${safeText(sale.id)}" type="button">Estornar</button>` : '';
+        return `<div class="history-item"><div><div class="history-name">${safeText(sale.productName)}</div><div class="history-date">${formatDate(sale.date)}${cancelButton}</div></div><div class="history-price">${money(sale.total)}<div class="history-qty">${sale.quantity} un. × ${money(sale.unitPrice)}</div></div></div>`;
+      };
+      $('recentSales').innerHTML = recent.map(s => makeItem(s,false)).join('');
+      $('emptySales').style.display = recent.length ? 'none' : 'block';
+      seen.clear();
+      $('fullHistory').innerHTML = sorted.map(s => makeItem(s,true)).join('');
+      $('emptyFullHistory').style.display = sorted.length ? 'none' : 'block';
+    }
+
+    function renderStats() {
+      $('totalProducts').textContent = state.products.length;
+      $('totalUnits').textContent = state.products.reduce((sum,p) => sum + Number(p.quantity || 0),0);
+      const todays = state.sales.filter(s => localDayKey(s.date) === todayKey());
+      $('todaySales').textContent = money(todays.reduce((sum,s) => sum + Number(s.total || 0),0));
+      $('allSales').textContent = money(state.sales.reduce((sum,s) => sum + Number(s.total || 0),0));
+    }
+    function renderAll() { renderStats(); renderProducts(); renderSaleSelect(); renderHistory(); }
+
+    function updateSaleTotal() {
+      const product = state.products.find(p => p.id === $('saleProduct').value);
+      const quantity = Math.max(0,Math.floor(Number($('saleQty').value) || 0));
+      const price = product ? Number(product.price) : 0;
+      $('saleUnitPrice').value = money(price);
+      $('saleTotal').textContent = money(price * quantity);
+      $('registerSaleBtn').disabled = !product || quantity < 1 || quantity > product.quantity;
+      $('saleQty').max = product ? product.quantity : 1;
+    }
+
+    async function loadCloudData() {
+      if (!currentUser || loadingData) return;
+      loadingData = true;
+      setCloudStatus('Sincronizando...');
+      try {
+        const [productsResult, salesResult, itemsResult] = await Promise.all([
+          supabaseClient.from('products').select('id,name,sale_price,quantity,created_at').order('name'),
+          supabaseClient.from('sales').select('id,total,sold_at').order('sold_at',{ascending:false}),
+          supabaseClient.from('sale_items').select('id,sale_id,product_id,product_name,unit_price,quantity,subtotal,created_at').order('created_at',{ascending:false})
+        ]);
+        if (productsResult.error) throw productsResult.error;
+        if (salesResult.error) throw salesResult.error;
+        if (itemsResult.error) throw itemsResult.error;
+        const salesById = new Map((salesResult.data || []).map(s => [s.id,s]));
+        state.products = (productsResult.data || []).map(p => ({
+          id:p.id,name:p.name,price:Number(p.sale_price),quantity:Number(p.quantity),createdAt:p.created_at
+        }));
+        state.sales = (itemsResult.data || []).map(item => {
+          const parent = salesById.get(item.sale_id);
+          return {
+            id:item.sale_id, itemId:item.id, productId:item.product_id,
+            productName:item.product_name, quantity:Number(item.quantity),
+            unitPrice:Number(item.unit_price), total:Number(item.subtotal),
+            saleTotal:parent ? Number(parent.total) : Number(item.subtotal),
+            date:parent ? parent.sold_at : item.created_at
+          };
+        });
+        renderAll();
+        setCloudStatus('Dados sincronizados');
+      } catch (error) {
+        console.error('Erro ao carregar o Supabase:',error);
+        setCloudStatus('Falha na sincronização',true);
+        showToast(`Não foi possível carregar os dados: ${friendlyError(error)}`);
+      } finally { loadingData = false; }
+    }
+
+    function friendlyError(error) {
+      const message = error && error.message ? error.message : String(error || 'Erro desconhecido');
+      if (message.includes('Invalid login credentials')) return 'e-mail ou senha incorretos.';
+      if (message.includes('Email not confirmed')) return 'confirme seu e-mail antes de entrar.';
+      if (message.includes('register_sale')) return 'a função de registrar venda não foi encontrada. Confira o SQL inicial no Supabase.';
+      if (message.includes('cancel_sale')) return 'a função de estorno ainda não foi criada no Supabase. Execute o SQL complementar.';
+      if (message.includes('insufficient')) return 'estoque insuficiente.';
+      return message;
+    }
+
+    async function enterApp(user) {
+      if (!user) return showAuth();
+      currentUser = user;
+      $('authScreen').hidden = true;
+      $('loadingScreen').hidden = true;
+      $('appShell').hidden = false;
+      await loadCloudData();
+      $('todayLabel').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+    }
+
+    $('authForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const email = $('authEmail').value.trim();
+      const password = $('authPassword').value;
+      $('authSubmit').disabled = true;
+      $('authSubmit').textContent = authMode === 'signup' ? 'Criando conta...' : 'Entrando...';
+      $('authMessage').classList.remove('show','error');
+      try {
+        if (!supabaseClient) throw new Error('A biblioteca do Supabase não carregou. Verifique sua conexão com a internet e recarregue a página.');
+        if (authMode === 'signup') {
+          const {data,error} = await supabaseClient.auth.signUp({email,password});
+          if (error) throw error;
+          if (data.session) {
+            await enterApp(data.user);
+          } else {
+            $('authMessage').textContent = 'Conta criada. Confira sua caixa de entrada e confirme o e-mail. Depois volte aqui e entre com sua conta. Se não receber, verifique o spam.';
+            $('authMessage').classList.add('show');
+          }
+        } else {
+          const {data,error} = await supabaseClient.auth.signInWithPassword({email,password});
+          if (error) throw error;
+          await enterApp(data.user);
+        }
+      } catch (error) {
+        console.error(error);
+        $('authMessage').textContent = friendlyError(error);
+        $('authMessage').classList.add('show','error');
+      } finally {
+        $('authSubmit').disabled = false;
+        $('authSubmit').textContent = authMode === 'signup' ? 'Criar conta' : 'Entrar';
+      }
+    });
+    $('authSwitch').addEventListener('click',() => setAuthMode(authMode === 'login' ? 'signup' : 'login'));
+
+    function startNewProduct() {
+      $('productForm').reset();$('productId').value='';$('productModalTitle').textContent='Cadastrar produto';
+      openModal('productModal');setTimeout(()=>$('productName').focus(),50);
+    }
+    function editProduct(id) {
+      const product = state.products.find(p=>p.id===id);if(!product)return;
+      $('productId').value=product.id;$('productName').value=product.name;$('productPrice').value=Number(product.price).toFixed(2);$('productQty').value=product.quantity;
+      $('productModalTitle').textContent='Editar produto';openModal('productModal');
+    }
+
+    $('productForm').addEventListener('submit',async(event)=>{
+      event.preventDefault();
+      const id=$('productId').value;const name=$('productName').value.trim();const price=Number($('productPrice').value);const quantity=Number($('productQty').value);
+      if(!name)return showToast('Digite o nome do produto.');
+      if(!Number.isFinite(price)||price<=0)return showToast('Digite um preço maior que zero.');
+      if(!Number.isInteger(quantity)||quantity<0)return showToast('A quantidade precisa ser um número inteiro igual ou maior que zero.');
+      const duplicate=state.products.find(p=>p.name.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR')&&p.id!==id);
+      if(duplicate)return showToast('Já existe um produto com esse nome. Edite o cadastro existente.');
+      const saveButton=$('saveProductBtn');saveButton.disabled=true;saveButton.textContent='Salvando...';
+      try{
+        let result;
+        if(id){
+          result=await supabaseClient.from('products').update({name,sale_price:price,quantity}).eq('id',id).select('id').single();
+        }else{
+          result=await supabaseClient.from('products').insert({name,sale_price:price,quantity}).select('id').single();
+        }
+        if(result.error)throw result.error;
+        closeModal('productModal');await loadCloudData();showToast(id?'Produto atualizado e salvo na nuvem.':'Produto cadastrado e salvo na nuvem.');
+      }catch(error){console.error(error);showToast(`Não foi possível salvar o produto: ${friendlyError(error)}`);}
+      finally{saveButton.disabled=false;saveButton.textContent='Salvar produto';}
+    });
+
+    $('productRows').addEventListener('click',async(event)=>{
+      const editButton=event.target.closest('[data-edit]');const deleteButton=event.target.closest('[data-delete]');
+      if(editButton)editProduct(editButton.dataset.edit);
+      if(deleteButton){
+        const product=state.products.find(p=>p.id===deleteButton.dataset.delete);if(!product)return;
+        if(!confirm(`Excluir “${product.name}” do cadastro? O histórico de vendas já realizado será mantido.`))return;
+        try{const {error}=await supabaseClient.from('products').delete().eq('id',product.id);if(error)throw error;await loadCloudData();showToast('Produto excluído. O histórico de vendas foi mantido.');}
+        catch(error){console.error(error);showToast(`Não foi possível excluir: ${friendlyError(error)}`);}
+      }
+    });
+
+    $('registerSaleBtn').addEventListener('click',async()=>{
+      const product=state.products.find(p=>p.id===$('saleProduct').value);const quantity=Number($('saleQty').value);
+      if(!product)return showToast('Selecione um produto.');
+      if(!Number.isInteger(quantity)||quantity<1)return showToast('Informe uma quantidade válida.');
+      if(quantity>product.quantity)return showToast(`Estoque insuficiente. Há ${product.quantity} unidade(s) disponível(is).`);
+      const button=$('registerSaleBtn');button.disabled=true;button.textContent='Registrando...';
+      try{
+        const {error}=await supabaseClient.rpc('register_sale',{p_product_id:product.id,p_quantity:quantity});
+        if(error)throw error;
+        $('saleQty').value=1;await loadCloudData();showToast(`Venda registrada na nuvem! ${quantity} unidade(s) retirada(s) do estoque.`);
+      }catch(error){console.error(error);showToast(`Não foi possível registrar a venda: ${friendlyError(error)}`);}
+      finally{button.textContent='✓ Confirmar venda';updateSaleTotal();}
+    });
+
+    $('fullHistory').addEventListener('click',async(event)=>{
+      const button=event.target.closest('[data-cancel-sale]');if(!button)return;
+      const sale=state.sales.find(s=>s.id===button.dataset.cancelSale);if(!sale)return;
+      if(!confirm(`Estornar a venda de ${sale.quantity} unidade(s) de “${sale.productName}”? O estoque será atualizado na nuvem.`))return;
+      button.disabled=true;
+      try{
+        const {error}=await supabaseClient.rpc('cancel_sale',{p_sale_id:sale.id});
+        if(error)throw error;
+        await loadCloudData();showToast('Venda estornada e estoque atualizado na nuvem.');
+      }catch(error){console.error(error);showToast(`Não foi possível estornar: ${friendlyError(error)}`);button.disabled=false;}
+    });
+
+    $('newProductBtn').addEventListener('click',startNewProduct);
+    $('saleProduct').addEventListener('change',updateSaleTotal);
+    $('saleQty').addEventListener('input',updateSaleTotal);
+    $('searchInput').addEventListener('input',renderProducts);
+    $('stockFilter').addEventListener('change',renderProducts);
+    $('seeAllSalesBtn').addEventListener('click',()=>openModal('historyModal'));
+    document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>closeModal(button.dataset.close)));
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop=>backdrop.addEventListener('click',(event)=>{if(event.target===backdrop)closeModal(backdrop.id)}));
+    document.addEventListener('keydown',(event)=>{if(event.key==='Escape')document.querySelectorAll('.modal-backdrop.show').forEach(m=>closeModal(m.id))});
+
+    $('exportBtn').addEventListener('click',async()=>{
+      const button=$('exportBtn');button.disabled=true;
+      try{
+        const [products,sales,items]=await Promise.all([
+          supabaseClient.from('products').select('*'),
+          supabaseClient.from('sales').select('*'),
+          supabaseClient.from('sale_items').select('*')
+        ]);
+        if(products.error)throw products.error;if(sales.error)throw sales.error;if(items.error)throw items.error;
+        const backup={app:'Loja Silvio Importados - Controle de Estoque',version:2,exportedAt:new Date().toISOString(),products:products.data||[],sales:sales.data||[],sale_items:items.data||[]};
+        const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');
+        link.href=url;link.download=`backup-loja-silvio-${todayKey()}.json`;document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+        showToast('Backup da nuvem baixado. Guarde o arquivo em local seguro.');
+      }catch(error){console.error(error);showToast(`Não foi possível fazer o backup: ${friendlyError(error)}`);}
+      finally{button.disabled=false;}
+    });
+
+    $('importBtn').addEventListener('click',()=>$('importFile').click());
+    $('importFile').addEventListener('change',async(event)=>{
+      const file=event.target.files&&event.target.files[0];if(!file)return;
+      try{
+        const parsed=JSON.parse(await file.text());
+        if(!parsed||parsed.version!==2||!Array.isArray(parsed.products)||!Array.isArray(parsed.sales)||!Array.isArray(parsed.sale_items))
+          throw new Error('Este arquivo não é um backup da nuvem desta versão.');
+        if(!confirm('Restaurar este backup? Todos os produtos e vendas atuais desta conta serão substituídos pelo conteúdo do arquivo. Esta ação não pode ser desfeita.'))return;
+        const {error}=await supabaseClient.rpc('restore_inventory_backup',{
+          p_products:parsed.products,p_sales:parsed.sales,p_sale_items:parsed.sale_items
+        });
+        if(error)throw error;
+        await loadCloudData();showToast('Backup restaurado na nuvem com sucesso.');
+      }catch(error){console.error(error);showToast(`Não foi possível restaurar: ${friendlyError(error)}`);}
+      finally{event.target.value='';}
+    });
+
+    $('logoutBtn').addEventListener('click',async()=>{
+      const {error}=await supabaseClient.auth.signOut();
+      if(error){showToast(`Não foi possível sair: ${friendlyError(error)}`);return;}
+      state={products:[],sales:[]};showAuth('Você saiu da sua conta.');
+    });
+
+    async function initialize(){
+      try{
+        if(!window.supabase||!window.supabase.createClient)throw new Error('A biblioteca do Supabase não carregou. Verifique a conexão com a internet e atualize a página.');
+        supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+          auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}
+        });
+        supabaseClient.auth.onAuthStateChange((event,session)=>{
+          if(event==='SIGNED_OUT'){state={products:[],sales:[]};showAuth();}
+          else if(session&&session.user){void enterApp(session.user);}
+        });
+        const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;
+        if(data.session&&data.session.user)await enterApp(data.session.user);
+        else{ $('loadingScreen').hidden=true;showAuth(); }
+      }catch(error){
+        console.error(error);$('loadingScreen').hidden=true;showAuth(`Não foi possível iniciar a conexão: ${friendlyError(error)}`,true);
+      }
+    }
+
+    setAuthMode('login');
+    initialize();
+  </script>
+</body>
+</html>
